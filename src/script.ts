@@ -120,3 +120,28 @@ locationBtn.addEventListener("click", function () {
     console.warn(error);
   });
 });
+
+// Lab 11
+interface CatFact {
+  fact: string;
+  length: number;
+}
+
+function saveToStorage<T>(key: string, value: T): void {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function loadFromStorage<T>(key: string): T | null {
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : null;
+}
+
+saveToStorage<number>("likes", 5);
+const savedLikes = loadFromStorage<number>("likes");   // type: number | null
+
+const someCatFact: CatFact = { fact: "Cats sleep a lot.", length: 17 };
+saveToStorage<CatFact>("lastFact", someCatFact);
+const savedFact = loadFromStorage<CatFact>("lastFact"); // type: CatFact | null
+
+console.log("likes (number):", savedLikes, typeof savedLikes);
+console.log("lastFact (CatFact):", savedFact, savedFact?.fact);

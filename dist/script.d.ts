@@ -22,4 +22,13 @@ declare function loadFact(): Promise<void>;
 declare const themeBtn: HTMLButtonElement;
 declare const locationBtn: HTMLButtonElement;
 declare const locationDisplay: HTMLElement;
+interface CatFact {
+    fact: string;
+    length: number;
+}
+declare function saveToStorage<T>(key: string, value: T): void;
+declare function loadFromStorage<T>(key: string): T | null;
+declare const savedLikes: number | null;
+declare const someCatFact: CatFact;
+declare const savedFact: CatFact | null;
 //# sourceMappingURL=script.d.ts.map

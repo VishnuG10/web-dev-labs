@@ -111,4 +111,18 @@ locationBtn.addEventListener("click", function () {
         console.warn(error);
     });
 });
+function saveToStorage(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+function loadFromStorage(key) {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+}
+saveToStorage("likes", 5);
+const savedLikes = loadFromStorage("likes"); // type: number | null
+const someCatFact = { fact: "Cats sleep a lot.", length: 17 };
+saveToStorage("lastFact", someCatFact);
+const savedFact = loadFromStorage("lastFact"); // type: CatFact | null
+console.log("likes (number):", savedLikes, typeof savedLikes);
+console.log("lastFact (CatFact):", savedFact, savedFact?.fact);
 //# sourceMappingURL=script.js.map

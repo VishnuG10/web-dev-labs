@@ -24,16 +24,29 @@ const likeCount = document.querySelector("#like-count");
 const likeMessage = document.querySelector("#like-message");
 
 
-function createLikeCounter() {
-let likes = 0; // private — not reachable from outside
-return {
+// function createLikeCounter() {
+// let likes = 0; // private — not reachable from outside
+// return {
+// increment() {
+// likes++;
+// updateLikeDisplay(likes);
+// },
+// getLikes() { return likes; }
+// };
+// }
+
+const LikeCounter = {
+likes: Number(localStorage.getItem("likes")) || 0,
 increment() {
-likes++;
-updateLikeDisplay(likes);
+this.likes = this.likes + 1;
+localStorage.setItem("likes", this.likes);
+this.render();
 },
-getLikes() { return likes; }
-};
+render() {
+likeCount.textContent = `${this.likes} likes`;
 }
+};
+LikeCounter.render(); 
 
 function updateLikeDisplay(count) {
   likeCount.textContent = `${count} likes`;
@@ -46,11 +59,11 @@ function updateLikeDisplay(count) {
   }
 }
 
-const counter = createLikeCounter();
+// const counter = createLikeCounter();
 
 if (likeBtn) {
   likeBtn.addEventListener("click", function () {
-    counter.increment();
+    LikeCounter.increment();
   });
 } else {
   console.warn("like-btn not found on this page");
@@ -95,3 +108,36 @@ console.error(error);
 }
 }
 factBtn.addEventListener("click", loadFact);
+
+
+
+// Lab 10
+const themeBtn = document.querySelector("#theme-btn");
+themeBtn.addEventListener("click", function() {
+document.body.classList.toggle("dark");
+const isDark = document.body.classList.contains("dark");
+localStorage.setItem("theme", isDark ? "dark" : "light");
+});
+
+if (localStorage.getItem("theme") === "dark") {
+document.body.classList.add("dark");
+}
+
+const locationBtn = document.querySelector("#location-btn");
+const locationDisplay = document.querySelector("#location-display");
+locationBtn.addEventListener("click", function() {
+if (!("geolocation" in navigator)) {
+locationDisplay.textContent =
+"Geolocation isn't supported.";
+return;
+}
+navigator.geolocation.getCurrentPosition(function(position) {
+const lat = position.coords.latitude.toFixed(2);
+const lon = position.coords.longitude.toFixed(2);
+locationDisplay.textContent = `You're near ${lat}, ${lon}`;
+}, function(error) {
+locationDisplay.textContent =
+"Location access was denied.";
+console.warn(error);
+});
+});

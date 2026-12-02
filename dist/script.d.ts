@@ -6,7 +6,7 @@ declare let isEnrolled: boolean;
 declare const goalsList: HTMLUListElement | null;
 declare const goals: string[];
 declare const likeBtn: HTMLButtonElement | null;
-declare const likeCount: HTMLElement;
+declare const likeCount: HTMLParagraphElement | null;
 declare const likeMessage: HTMLElement;
 declare const LikeCounter: {
     likes: number;
@@ -14,14 +14,22 @@ declare const LikeCounter: {
     render(): void;
 };
 declare function updateLikeDisplay(count: number): void;
+declare function formatLikes(value: number | string): string;
 declare function getGreetingAfterDelay(): Promise<string>;
 declare function showGreeting(): Promise<void>;
 declare const factBtn: HTMLButtonElement;
 declare const factDisplay: HTMLElement;
 declare function loadFact(): Promise<void>;
 declare const themeBtn: HTMLButtonElement;
+type Theme = "light" | "dark";
+declare function getStoredTheme(): Theme;
 declare const locationBtn: HTMLButtonElement;
 declare const locationDisplay: HTMLElement;
+interface UserLocation {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+}
 interface CatFact {
     fact: string;
     length: number;

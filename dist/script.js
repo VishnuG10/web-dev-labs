@@ -21,6 +21,14 @@ goals.forEach(function (goal) {
 const likeBtn = document.querySelector("#like-btn");
 const likeCount = document.querySelector("#like-count");
 const likeMessage = document.querySelector("#like-message");
+if (likeBtn && likeCount) {
+    likeBtn.addEventListener("click", function () {
+        LikeCounter.increment();
+    });
+}
+else {
+    console.warn("Like button or count element missing from the page");
+}
 const LikeCounter = {
     likes: Number(localStorage.getItem("likes")) || 0,
     increment() {
@@ -29,12 +37,16 @@ const LikeCounter = {
         this.render();
     },
     render() {
-        likeCount.textContent = `${this.likes} likes`;
+        if (likeCount) {
+            likeCount.textContent = `${this.likes} likes`;
+        }
     }
 };
 LikeCounter.render();
 function updateLikeDisplay(count) {
-    likeCount.textContent = `${count} likes`;
+    if (likeCount) {
+        likeCount.textContent = `${count} likes`;
+    }
     if (count >= 10) {
         likeMessage.textContent = "Wow, thanks for all the likes!";
     }
@@ -45,9 +57,16 @@ function updateLikeDisplay(count) {
         likeMessage.textContent = "";
     }
 }
+function formatLikes(value) {
+    if (typeof value === "string") {
+        return `${parseInt(value, 10)} likes`;
+    }
+    return `${value} likes`;
+}
+console.log(formatLikes(7)); // "7 likes"
+console.log(formatLikes("7")); // "7 likes"
 if (likeBtn) {
     likeBtn.addEventListener("click", function () {
-        // LikeCounter.likes = "five"; // intentionally wrong (uncomment only for the screenshot)
         LikeCounter.increment();
     });
 }
@@ -92,6 +111,9 @@ themeBtn.addEventListener("click", function () {
     const isDark = document.body.classList.contains("dark");
     localStorage.setItem("theme", isDark ? "dark" : "light");
 });
+function getStoredTheme() {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+}
 if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark");
 }
@@ -103,9 +125,13 @@ locationBtn.addEventListener("click", function () {
         return;
     }
     navigator.geolocation.getCurrentPosition(function (position) {
-        const lat = position.coords.latitude.toFixed(2);
-        const lon = position.coords.longitude.toFixed(2);
-        locationDisplay.textContent = `You're near ${lat}, ${lon}`;
+        const here = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+        };
+        locationDisplay.textContent =
+            `You're near ${here.latitude.toFixed(2)}, ${here.longitude.toFixed(2)}`;
     }, function (error) {
         locationDisplay.textContent = "Location access was denied.";
         console.warn(error);

@@ -22,8 +22,16 @@ goals.forEach(function (goal: string) {
 });
 
 const likeBtn = document.querySelector<HTMLButtonElement>("#like-btn");
-const likeCount = document.querySelector<HTMLElement>("#like-count")!;
+const likeCount = document.querySelector<HTMLParagraphElement>("#like-count");
 const likeMessage = document.querySelector<HTMLElement>("#like-message")!;
+
+if (likeBtn && likeCount) {
+  likeBtn.addEventListener("click", function () {
+    LikeCounter.increment();
+  });
+} else {
+  console.warn("Like button or count element missing from the page");
+}
 
 const LikeCounter = {
   likes: Number(localStorage.getItem("likes")) || 0,
@@ -33,13 +41,17 @@ const LikeCounter = {
     this.render();
   },
   render(): void {
-    likeCount.textContent = `${this.likes} likes`;
+    if (likeCount) {
+      likeCount.textContent = `${this.likes} likes`;
+    }
   }
 };
 LikeCounter.render();
 
 function updateLikeDisplay(count: number): void {
-  likeCount.textContent = `${count} likes`;
+  if (likeCount) {
+    likeCount.textContent = `${count} likes`;
+  }
   if (count >= 10) {
     likeMessage.textContent = "Wow, thanks for all the likes!";
   } else if (count >= 5) {
@@ -48,10 +60,16 @@ function updateLikeDisplay(count: number): void {
     likeMessage.textContent = "";
   }
 }
-
+function formatLikes(value: number | string): string {
+  if (typeof value === "string") {
+    return `${parseInt(value, 10)} likes`;
+  }
+  return `${value} likes`;
+}
+console.log(formatLikes(7));   // "7 likes"
+console.log(formatLikes("7")); // "7 likes"
 if (likeBtn) {
   likeBtn.addEventListener("click", function () {
-    // LikeCounter.likes = "five"; // intentionally wrong (uncomment only for the screenshot)
     LikeCounter.increment();
   });
 } else {
@@ -98,6 +116,11 @@ themeBtn.addEventListener("click", function () {
   const isDark = document.body.classList.contains("dark");
   localStorage.setItem("theme", isDark ? "dark" : "light");
 });
+type Theme = "light" | "dark";
+
+function getStoredTheme(): Theme {
+  return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+}
 
 if (localStorage.getItem("theme") === "dark") {
   document.body.classList.add("dark");
@@ -105,20 +128,28 @@ if (localStorage.getItem("theme") === "dark") {
 
 const locationBtn = document.querySelector<HTMLButtonElement>("#location-btn")!;
 const locationDisplay = document.querySelector<HTMLElement>("#location-display")!;
-
+interface UserLocation {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+}
 locationBtn.addEventListener("click", function () {
   if (!("geolocation" in navigator)) {
     locationDisplay.textContent = "Geolocation isn't supported.";
     return;
   }
   navigator.geolocation.getCurrentPosition(function (position) {
-    const lat = position.coords.latitude.toFixed(2);
-    const lon = position.coords.longitude.toFixed(2);
-    locationDisplay.textContent = `You're near ${lat}, ${lon}`;
-  }, function (error) {
-    locationDisplay.textContent = "Location access was denied.";
-    console.warn(error);
-  });
+  const here: UserLocation = {
+    latitude: position.coords.latitude,
+    longitude: position.coords.longitude,
+    accuracy: position.coords.accuracy,
+  };
+  locationDisplay!.textContent =
+    `You're near ${here.latitude.toFixed(2)}, ${here.longitude.toFixed(2)}`;
+}, function (error) {
+  locationDisplay!.textContent = "Location access was denied.";
+  console.warn(error);
+});
 });
 
 // Lab 11

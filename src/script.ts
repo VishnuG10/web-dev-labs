@@ -117,7 +117,12 @@ themeBtn.addEventListener("click", function () {
   localStorage.setItem("theme", isDark ? "dark" : "light");
 });
 type Theme = "light" | "dark";
-
+function applyStoredTheme(): void {
+  if (getStoredTheme() === "dark") {
+    document.body.classList.add("dark");
+  }
+}
+applyStoredTheme();
 function getStoredTheme(): Theme {
   return localStorage.getItem("theme") === "dark" ? "dark" : "light";
 }
